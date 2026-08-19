@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>나의 레시피 상자</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6EFE3;
+    --bg-card:#FFFBF2;
+    --ink:#2B1D14;
+    --ink-soft:#8A7860;
+    --accent-gold:#C68A3D;
+    --accent-green:#7C8B5E;
+    --accent-porridge:#A8672E;
+    --line:#E3D5BC;
+    --stamp-red:#B23A2E;
+    --shadow: 0 2px 0 rgba(43,29,20,0.06), 0 8px 18px rgba(43,29,20,0.07);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse at top left, rgba(198,138,61,0.08), transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Noto Sans KR', sans-serif;
+    padding:0 0 60px;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:36px 20px 0;}
+
+  header{margin-bottom:28px;}
+  .eyebrow{
+    font-size:12px;letter-spacing:.18em;color:var(--accent-porridge);
+    font-weight:700;text-transform:uppercase;margin-bottom:6px;
+  }
+  h1{
+    font-family:'Noto Serif KR', serif;
+    font-weight:900;
+    font-size:clamp(28px,5vw,40px);
+    margin:0 0 8px;
+    line-height:1.2;
+  }
+  .sub{color:var(--ink-soft);font-size:14.5px;line-height:1.6;margin:0;max-width:520px;}
+
+  /* index tabs — recipe-box divider look */
+  .tabs{display:flex;gap:2px;margin:30px 0 0;}
+  .tab{
+    position:relative;
+    padding:10px 20px 12px;
+    font-family:'Noto Serif KR', serif;
+    font-weight:700;
+    font-size:14.5px;
+    cursor:pointer;
+    background:var(--line);
+    color:var(--ink-soft);
+    border:none;
+    clip-path:polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+    transition:all .15s ease;
+  }
+  .tab.active{
+    background:var(--bg-card);
+    color:var(--ink);
+    box-shadow:0 -2px 0 var(--accent-gold) inset;
+  }
+  .tab:hover:not(.active){background:#ded0b3;}
+  .tab-body{
+    background:var(--bg-card);
+    border-radius:0 10px 10px 10px;
+    box-shadow:var(--shadow);
+    padding:26px;
+    min-height:200px;
+  }
+
+  .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+  .filters{display:flex;gap:8px;}
+  .chip{
+    border:1px solid var(--line);background:transparent;color:var(--ink-soft);
+    padding:6px 13px;border-radius:20px;font-size:12.5px;cursor:pointer;font-weight:500;
+  }
+  .chip.active{background:var(--ink);color:var(--bg-card);border-color:var(--ink);}
+  .btn{
+    background:var(--ink);color:var(--bg-card);border:none;border-radius:8px;
+    padding:9px 16px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;
+  }
+  .btn:hover{background:#42301f;}
+  .btn.ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--line);}
+  .btn.ghost:hover{background:var(--line);}
+
+  /* recipe index cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;}
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:4px 4px 12px 12px;
+    padding:16px 16px 14px;
+    cursor:pointer;
+    position:relative;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .card:hover{transform:translateY(-2px);box-shadow:var(--shadow);}
+  .card::before{
+    content:'';position:absolute;top:0;left:14px;width:36px;height:8px;
+    background:var(--accent-gold);border-radius:0 0 3px 3px;
+  }
+  .card.cat-porridge::before{background:var(--accent-porridge);}
+  .card h3{font-family:'Noto Serif KR',serif;font-size:16.5px;margin:12px 0 6px;}
+  .meta{font-size:12px;color:var(--ink-soft);display:flex;gap:8px;flex-wrap:wrap;}
+  .stamp-mini{
+    position:absolute;top:10px;right:10px;
+    width:30px;height:30px;border-radius:50%;
+    border:1.5px dashed var(--stamp-red);
+    color:var(--stamp-red);
+    display:flex;align-items:center;justify-content:center;
+    font-size:9px;font-weight:700;transform:rotate(-10deg);
+    opacity:.85;
+  }
+  .empty{color:var(--ink-soft);font-size:13.5px;padding:30px 6px;text-align:center;}
+
+  /* detail modal */
+  .overlay{
+    position:fixed;inset:0;background:rgba(43,29,20,0.45);
+    display:none;align-items:flex-start;justify-content:center;
+    padding:40px 16px;overflow-y:auto;z-index:50;
+  }
+  .overlay.open{display:flex;}
+  .modal{
+    background:var(--bg-card);max-width:520px;width:100%;border-radius:14px;
+    padding:28px;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.25);
+  }
+  .modal h2{font-family:'Noto Serif KR',serif;margin:0 0 4px;font-size:22px;}
+  .modal .close{position:absolute;top:16px;right:18px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--ink-soft);}
+  .badge{
+    display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;
+    background:var(--accent-gold);color:#fff;font-weight:700;margin-bottom:14px;
+  }
+  .badge.porridge{background:var(--accent-porridge);}
+  .oven-stamp{
+    display:inline-block;border:1px solid var(--line);border-radius:8px;
+    padding:6px 12px;font-size:12.5px;color:var(--ink-soft);margin:0 0 16px;
+  }
+  .section-label{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--accent-porridge);text-transform:uppercase;margin:16px 0 6px;}
+  .modal ul, .modal ol{margin:0;padding-left:18px;font-size:14px;line-height:1.75;}
+  .modal-actions{display:flex;gap:8px;margin-top:22px;}
+
+  /* add form */
+  .form-grid{display:grid;gap:12px;margin-top:6px;}
+  label{font-size:12.5px;font-weight:700;color:var(--ink-soft);display:block;margin-bottom:4px;}
+  input[type=text], textarea, select{
+    width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;
+    font-family:inherit;font-size:13.5px;background:#fff;color:var(--ink);
+  }
+  textarea{min-height:70px;resize:vertical;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+  /* log timeline */
+  .log-item{
+    display:flex;gap:12px;align-items:flex-start;padding:12px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .log-item:last-child{border-bottom:none;}
+  .log-stamp{
+    flex-shrink:0;width:38px;height:38px;border-radius:50%;
+    border:2px dashed var(--stamp-red);color:var(--stamp-red);
+    display:flex;align-items:center;justify-content:center;
+    font-size:10px;font-weight:900;transform:rotate(-8deg);
+  }
+  .log-name{font-weight:700;font-size:14px;}
+  .log-date{font-size:12px;color:var(--ink-soft);}
+  .log-memo{font-size:13px;color:var(--ink-soft);margin-top:2px;}
+
+  .loading{color:var(--ink-soft);font-size:13px;padding:20px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Home Baking &amp; Rice-Cooker Log</div>
+    <h1>나의 레시피 상자</h1>
+    <p class="sub">쿠키·휘낭시에·마들렌·라우겐 같은 구움과자와 밥솥 요리를 모아두고,<br>만들 때마다 스탬프를 찍어 기록하는 나만의 레시피함이에요.</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="recipes">📇 레시피</button>
+    <button class="tab" data-tab="log">🥮 만든 기록</button>
+  </div>
+
+  <div class="tab-body">
+    <!-- RECIPES TAB -->
+    <div id="panel-recipes">
+      <div class="toolbar">
+        <div class="filters">
+          <button class="chip active" data-filter="all">전체</button>
+          <button class="chip" data-filter="baking">베이킹</button>
+          <button class="chip" data-filter="porridge">밥솥요리</button>
+        </div>
+        <button class="btn" id="openAddBtn">+ 레시피 추가</button>
+      </div>
+      <div class="grid" id="recipeGrid"></div>
+    </div>
+
+    <!-- LOG TAB -->
+    <div id="panel-log" style="display:none;">
+      <div id="logList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Recipe detail modal -->
+<div class="overlay" id="detailOverlay">
+  <div class="modal" id="detailModal"></div>
+</div>
+
+<!-- Add recipe modal -->
+<div class="overlay" id="addOverlay">
+  <div class="modal">
+    <button class="close" id="closeAdd">✕</button>
+    <h2>새 레시피 추가</h2>
+    <div class="form-grid">
+      <div>
+        <label>이름</label>
+        <input type="text" id="f-name" placeholder="예: 얼그레이 휘낭시에">
+      </div>
+      <div class="row2">
+        <div>
+          <label>카테고리</label>
+          <select id="f-cat">
+            <option value="baking">베이킹</option>
+            <option value="porridge">밥솥요리</option>
+          </select>
+        </div>
+        <div>
+          <label>온도 / 시간 (선택)</label>
+          <input type="text" id="f-temp" placeholder="예: 190°C · 12분">
+        </div>
+      </div>
+      <div>
+        <label>재료 (한 줄에 하나씩)</label>
+        <textarea id="f-ing" placeholder="무염버터 90g&#10;설탕 90g&#10;..."></textarea>
+      </div>
+      <div>
+        <label>만드는 순서 (한 줄에 하나씩)</label>
+        <textarea id="f-steps" placeholder="1. 버터를 태워 브라운버터를 만든다&#10;2. ..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="saveRecipeBtn">저장</button>
+        <button class="btn ghost" id="cancelAddBtn">취소</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_RECIPES = 'recipebox:recipes';
+const STORAGE_LOGS = 'recipebox:logs';
+
+const seedRecipes = [
+  { id:'seed-1', category:'baking', name:'버터쿠키', temp:'170°C · 12~15분',
+    ingredients:['무염버터 100g','슈가파우더 40g','소금 1g','달걀노른자 1개','박력분 130g'],
+    steps:['버터를 부드럽게 풀어준다','슈가파우더, 소금을 넣고 섞는다','노른자를 넣고 섞는다','박력분을 넣고 가루가 안 보일 때까지 섞는다','냉장 30분 휴지 후 원하는 모양으로 성형','170도 예열된 오븐에서 12~15분 굽는다'] },
+  { id:'seed-2', category:'baking', name:'휘낭시에', temp:'190°C · 12분',
+    ingredients:['무염버터 90g (브라운버터용)','슈가파우더 90g','아몬드가루 50g','박력분 30g','흰자 90g (달걀 3개분)'],
+    steps:['버터를 갈색이 될 때까지 태워 브라운버터를 만든다','슈가파우더, 아몬드가루, 박력분을 체쳐 섞는다','흰자를 넣고 날가루가 없어질 때까지 섞는다','따뜻한 브라운버터를 나눠 넣으며 섞는다','냉장 1시간 이상 휴지','틀에 채워 190도에서 12분 굽는다'] },
+  { id:'seed-3', category:'baking', name:'마들렌', temp:'180°C · 10~12분',
+    ingredients:['달걀 2개','설탕 90g','박력분 100g','베이킹파우더 3g','녹인 무염버터 100g','꿀 10g','레몬제스트 약간'],
+    steps:['달걀과 설탕을 뽀얗게 될 때까지 섞는다','박력분, 베이킹파우더를 체쳐 넣고 섞는다','녹인 버터와 꿀을 넣고 매끄럽게 섞는다','냉장 1시간 이상 휴지','조개 틀에 채워 180도에서 10~12분 굽는다'] },
+  { id:'seed-4', category:'baking', name:'라우겐 브레첼', temp:'220°C · 15~18분',
+    ingredients:['강력분 300g','물 170g','이스트 5g','설탕 10g','소금 6g','버터 20g','베이킹소다 60g (라우겐액용, 물 1L)'],
+    steps:['모든 재료를 넣고 매끈해질 때까지 반죽한다','1차 발효 약 1시간','분할 후 브레첼 모양으로 성형','냉동실에서 20분 정도 살짝 얼려 모양을 고정한다','끓인 베이킹소다물에 담갔다 뺀다','굵은소금을 뿌리고 칼집을 낸 뒤 220도에서 15~18분 굽는다'] },
+  { id:'seed-5', category:'porridge', name:'밥솥 닭죽', temp:'만능/죽 모드',
+    ingredients:['냉동 훈제 닭가슴살 1개','냉동 야채찜 1줌','불린 쌀 1컵','물 3컵','참기름 약간','소금 약간'],
+    steps:['쌀을 씻어 30분 정도 불린다','밥솥에 불린 쌀, 냉동 닭가슴살, 냉동 야채찜, 물을 넣는다','죽/누룽지 모드로 취사한다','완성되면 참기름과 소금으로 간을 맞춘다'] },
+];
+
+let recipes = [];
+let logs = [];
+let currentFilter = 'all';
+let currentTab = 'recipes';
+
+async function loadData(){
+  try{
+    const r = await window.storage.get('recipes', false).catch(()=>null);
+    recipes = r ? JSON.parse(r.value) : seedRecipes;
+    if(!r){
+      await window.storage.set('recipes', JSON.stringify(seedRecipes), false).catch(()=>{});
+    }
+  }catch(e){ recipes = seedRecipes; }
+
+  try{
+    const l = await window.storage.get('logs', false).catch(()=>null);
+    logs = l ? JSON.parse(l.value) : [];
+  }catch(e){ logs = []; }
+
+  renderRecipes();
+  renderLog();
+}
+
+async function saveRecipes(){
+  try{ await window.storage.set('recipes', JSON.stringify(recipes), false); }
+  catch(e){ console.error('저장 실패', e); }
+}
+async function saveLogs(){
+  try{ await window.storage.set('logs', JSON.stringify(logs), false); }
+  catch(e){ console.error('저장 실패', e); }
+}
+
+function catLabel(c){ return c === 'porridge' ? '밥솥요리' : '베이킹'; }
+
+function renderRecipes(){
+  const grid = document.getElementById('recipeGrid');
+  const filtered = recipes.filter(r => currentFilter === 'all' || r.category === currentFilter);
+  if(filtered.length === 0){
+    grid.innerHTML = '<div class="empty">아직 등록된 레시피가 없어요. 위의 + 버튼으로 추가해보세요.</div>';
+    return;
+  }
+  grid.innerHTML = filtered.map(r => {
+    const madeCount = logs.filter(l => l.recipeId === r.id).length;
+    return `
+    <div class="card cat-${r.category}" data-id="${r.id}">
+      ${madeCount > 0 ? `<div class="stamp-mini">${madeCount}회</div>` : ''}
+      <h3>${escapeHtml(r.name)}</h3>
+      <div class="meta"><span>${catLabel(r.category)}</span>${r.temp ? `<span>· ${escapeHtml(r.temp)}</span>` : ''}</div>
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('click', () => openDetail(card.dataset.id));
+  });
+}
+
+function renderLog(){
+  const list = document.getElementById('logList');
+  if(logs.length === 0){
+    list.innerHTML = '<div class="empty">아직 만든 기록이 없어요. 레시피를 만들고 "완성 스탬프 찍기"를 눌러보세요.</div>';
+    return;
+  }
+  const sorted = [...logs].sort((a,b) => new Date(b.date) - new Date(a.date));
+  list.innerHTML = sorted.map(l => `
+    <div class="log-item">
+      <div class="log-stamp">완성</div>
+      <div>
+        <div class="log-name">${escapeHtml(l.recipeName)}</div>
+        <div class="log-date">${l.date}</div>
+        ${l.memo ? `<div class="log-memo">${escapeHtml(l.memo)}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function openDetail(id){
+  const r = recipes.find(x => x.id === id);
+  if(!r) return;
+  const modal = document.getElementById('detailModal');
+  modal.innerHTML = `
+    <button class="close" id="closeDetail">✕</button>
+    <span class="badge ${r.category === 'porridge' ? 'porridge' : ''}">${catLabel(r.category)}</span>
+    <h2>${escapeHtml(r.name)}</h2>
+    ${r.temp ? `<div class="oven-stamp">🌡 ${escapeHtml(r.temp)}</div>` : ''}
+    <div class="section-label">재료</div>
+    <ul>${r.ingredients.map(i => `<li>${escapeHtml(i)}</li>`).join('')}</ul>
+    <div class="section-label">만드는 순서</div>
+    <ol>${r.steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ol>
+    <div class="modal-actions">
+      <button class="btn" id="markMadeBtn">🥮 완성 스탬프 찍기</button>
+      <button class="btn ghost" id="deleteRecipeBtn">삭제</button>
+    </div>
+  `;
+  document.getElementById('detailOverlay').classList.add('open');
+  document.getElementById('closeDetail').addEventListener('click', closeDetail);
+  document.getElementById('markMadeBtn').addEventListener('click', () => markMade(r));
+  document.getElementById('deleteRecipeBtn').addEventListener('click', () => deleteRecipe(r.id));
+}
+function closeDetail(){ document.getElementById('detailOverlay').classList.remove('open'); }
+
+async function markMade(recipe){
+  const memo = prompt(`"${recipe.name}" 만든 소감이나 메모를 남겨보세요 (생략 가능)`, '') || '';
+  const today = new Date().toISOString().slice(0,10);
+  logs.push({ id: 'log-' + Date.now(), recipeId: recipe.id, recipeName: recipe.name, date: today, memo: memo.trim() });
+  await saveLogs();
+  renderRecipes();
+  renderLog();
+  closeDetail();
+}
+
+async function deleteRecipe(id){
+  if(!confirm('이 레시피를 삭제할까요? 관련 기록은 남아있어요.')) return;
+  recipes = recipes.filter(r => r.id !== id);
+  await saveRecipes();
+  renderRecipes();
+  closeDetail();
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// tabs
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentTab = tab.dataset.tab;
+    document.getElementById('panel-recipes').style.display = currentTab === 'recipes' ? '' : 'none';
+    document.getElementById('panel-log').style.display = currentTab === 'log' ? '' : 'none';
+  });
+});
+
+// filter chips
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    currentFilter = chip.dataset.filter;
+    renderRecipes();
+  });
+});
+
+// add recipe modal
+document.getElementById('openAddBtn').addEventListener('click', () => {
+  document.getElementById('addOverlay').classList.add('open');
+});
+document.getElementById('closeAdd').addEventListener('click', closeAdd);
+document.getElementById('cancelAddBtn').addEventListener('click', closeAdd);
+function closeAdd(){
+  document.getElementById('addOverlay').classList.remove('open');
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-temp').value = '';
+  document.getElementById('f-ing').value = '';
+  document.getElementById('f-steps').value = '';
+}
+document.getElementById('saveRecipeBtn').addEventListener('click', async () => {
+  const name = document.getElementById('f-name').value.trim();
+  const category = document.getElementById('f-cat').value;
+  const temp = document.getElementById('f-temp').value.trim();
+  const ingredients = document.getElementById('f-ing').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const steps = document.getElementById('f-steps').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!name || ingredients.length === 0 || steps.length === 0){
+    alert('이름, 재료, 만드는 순서를 입력해주세요.');
+    return;
+  }
+  recipes.push({ id:'r-'+Date.now(), category, name, temp, ingredients, steps });
+  await saveRecipes();
+  renderRecipes();
+  closeAdd();
+});
+
+// close overlays on outside click
+document.getElementById('detailOverlay').addEventListener('click', e => { if(e.target.id === 'detailOverlay') closeDetail(); });
+document.getElementById('addOverlay').addEventListener('click', e => { if(e.target.id === 'addOverlay') closeAdd(); });
+
+loadData();
+</script>
+</body>
+</html>
