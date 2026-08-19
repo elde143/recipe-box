@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>나의 레시피 상자</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍪</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -13,8 +14,6 @@
     --ink:#2B1D14;
     --ink-soft:#8A7860;
     --accent-gold:#C68A3D;
-    --accent-green:#7C8B5E;
-    --accent-porridge:#A8672E;
     --line:#E3D5BC;
     --stamp-red:#B23A2E;
     --shadow: 0 2px 0 rgba(43,29,20,0.06), 0 8px 18px rgba(43,29,20,0.07);
@@ -33,7 +32,7 @@
 
   header{margin-bottom:28px;}
   .eyebrow{
-    font-size:12px;letter-spacing:.18em;color:var(--accent-porridge);
+    font-size:12px;letter-spacing:.18em;color:#A8672E;
     font-weight:700;text-transform:uppercase;margin-bottom:6px;
   }
   h1{
@@ -45,7 +44,6 @@
   }
   .sub{color:var(--ink-soft);font-size:14.5px;line-height:1.6;margin:0;max-width:520px;}
 
-  /* index tabs — recipe-box divider look */
   .tabs{display:flex;gap:2px;margin:30px 0 0;}
   .tab{
     position:relative;
@@ -75,7 +73,8 @@
   }
 
   .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
-  .filters{display:flex;gap:8px;}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;}
+  .toolbar-actions{display:flex;gap:8px;}
   .chip{
     border:1px solid var(--line);background:transparent;color:var(--ink-soft);
     padding:6px 13px;border-radius:20px;font-size:12.5px;cursor:pointer;font-weight:500;
@@ -89,7 +88,6 @@
   .btn.ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--line);}
   .btn.ghost:hover{background:var(--line);}
 
-  /* recipe index cards */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;}
   .card{
     background:#fff;
@@ -103,9 +101,8 @@
   .card:hover{transform:translateY(-2px);box-shadow:var(--shadow);}
   .card::before{
     content:'';position:absolute;top:0;left:14px;width:36px;height:8px;
-    background:var(--accent-gold);border-radius:0 0 3px 3px;
+    background:var(--cat-color, var(--accent-gold));border-radius:0 0 3px 3px;
   }
-  .card.cat-porridge::before{background:var(--accent-porridge);}
   .card h3{font-family:'Noto Serif KR',serif;font-size:16.5px;margin:12px 0 6px;}
   .meta{font-size:12px;color:var(--ink-soft);display:flex;gap:8px;flex-wrap:wrap;}
   .stamp-mini{
@@ -119,7 +116,6 @@
   }
   .empty{color:var(--ink-soft);font-size:13.5px;padding:30px 6px;text-align:center;}
 
-  /* detail modal */
   .overlay{
     position:fixed;inset:0;background:rgba(43,29,20,0.45);
     display:none;align-items:flex-start;justify-content:center;
@@ -134,18 +130,16 @@
   .modal .close{position:absolute;top:16px;right:18px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--ink-soft);}
   .badge{
     display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;
-    background:var(--accent-gold);color:#fff;font-weight:700;margin-bottom:14px;
+    color:var(--ink);font-weight:700;margin-bottom:14px;
   }
-  .badge.porridge{background:var(--accent-porridge);}
   .oven-stamp{
     display:inline-block;border:1px solid var(--line);border-radius:8px;
     padding:6px 12px;font-size:12.5px;color:var(--ink-soft);margin:0 0 16px;
   }
-  .section-label{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--accent-porridge);text-transform:uppercase;margin:16px 0 6px;}
+  .section-label{font-size:12px;font-weight:700;letter-spacing:.06em;color:#A8672E;text-transform:uppercase;margin:16px 0 6px;}
   .modal ul, .modal ol{margin:0;padding-left:18px;font-size:14px;line-height:1.75;}
-  .modal-actions{display:flex;gap:8px;margin-top:22px;}
+  .modal-actions{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap;}
 
-  /* add form */
   .form-grid{display:grid;gap:12px;margin-top:6px;}
   label{font-size:12.5px;font-weight:700;color:var(--ink-soft);display:block;margin-bottom:4px;}
   input[type=text], textarea, select{
@@ -155,7 +149,6 @@
   textarea{min-height:70px;resize:vertical;}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 
-  /* log timeline */
   .log-item{
     display:flex;gap:12px;align-items:flex-start;padding:12px 0;
     border-bottom:1px solid var(--line);
@@ -170,6 +163,18 @@
   .log-name{font-weight:700;font-size:14px;}
   .log-date{font-size:12px;color:var(--ink-soft);}
   .log-memo{font-size:13px;color:var(--ink-soft);margin-top:2px;}
+
+  .cat-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;}
+  .cat-row:last-child{border-bottom:none;}
+  .cat-color-input{width:26px;height:26px;border:none;border-radius:50%;padding:0;cursor:pointer;background:none;flex-shrink:0;}
+  .cat-color-input::-webkit-color-swatch-wrapper{padding:0;border-radius:50%;}
+  .cat-color-input::-webkit-color-swatch{border:2px solid var(--line);border-radius:50%;}
+  .cat-color-input::-moz-color-swatch{border:2px solid var(--line);border-radius:50%;}
+  .cat-name{flex:1;font-weight:700;}
+  .cat-count{color:var(--ink-soft);font-size:12px;}
+  .cat-del{background:none;border:none;color:var(--stamp-red);font-size:12px;cursor:pointer;font-weight:700;}
+  .cat-add-row{display:flex;gap:8px;margin-top:14px;}
+  .chip-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle;}
 
   .loading{color:var(--ink-soft);font-size:13px;padding:20px;}
 </style>
@@ -188,32 +193,27 @@
   </div>
 
   <div class="tab-body">
-    <!-- RECIPES TAB -->
     <div id="panel-recipes">
       <div class="toolbar">
-        <div class="filters">
-          <button class="chip active" data-filter="all">전체</button>
-          <button class="chip" data-filter="baking">베이킹</button>
-          <button class="chip" data-filter="porridge">밥솥요리</button>
+        <div class="filters" id="filterChips"></div>
+        <div class="toolbar-actions">
+          <button class="btn ghost" id="openCatManageBtn">카테고리 관리</button>
+          <button class="btn" id="openAddBtn">+ 레시피 추가</button>
         </div>
-        <button class="btn" id="openAddBtn">+ 레시피 추가</button>
       </div>
       <div class="grid" id="recipeGrid"></div>
     </div>
 
-    <!-- LOG TAB -->
     <div id="panel-log" style="display:none;">
       <div id="logList"></div>
     </div>
   </div>
 </div>
 
-<!-- Recipe detail modal -->
 <div class="overlay" id="detailOverlay">
   <div class="modal" id="detailModal"></div>
 </div>
 
-<!-- Add recipe modal -->
 <div class="overlay" id="addOverlay">
   <div class="modal">
     <button class="close" id="closeAdd">✕</button>
@@ -226,10 +226,7 @@
       <div class="row2">
         <div>
           <label>카테고리</label>
-          <select id="f-cat">
-            <option value="baking">베이킹</option>
-            <option value="porridge">밥솥요리</option>
-          </select>
+          <select id="f-cat"></select>
         </div>
         <div>
           <label>온도 / 시간 (선택)</label>
@@ -252,10 +249,20 @@
   </div>
 </div>
 
-<script>
-const STORAGE_RECIPES = 'recipebox:recipes';
-const STORAGE_LOGS = 'recipebox:logs';
+<div class="overlay" id="catManageOverlay">
+  <div class="modal">
+    <button class="close" id="closeCatManage">✕</button>
+    <h2>카테고리 관리</h2>
+    <p class="sub" style="margin-top:2px;">필요 없는 카테고리는 삭제하고, 새 카테고리를 만들어보세요.</p>
+    <div id="catManageList" style="margin-top:14px;"></div>
+    <div class="cat-add-row">
+      <input type="text" id="newCatName" placeholder="새 카테고리 이름 (예: 빵)">
+      <button class="btn" id="addCatBtn">추가</button>
+    </div>
+  </div>
+</div>
 
+<script>
 const seedRecipes = [
   { id:'seed-1', category:'baking', name:'버터쿠키', temp:'170°C · 12~15분',
     ingredients:['무염버터 100g','슈가파우더 40g','소금 1g','달걀노른자 1개','박력분 130g'],
@@ -272,41 +279,105 @@ const seedRecipes = [
   { id:'seed-5', category:'porridge', name:'밥솥 닭죽', temp:'만능/죽 모드',
     ingredients:['냉동 훈제 닭가슴살 1개','냉동 야채찜 1줌','불린 쌀 1컵','물 3컵','참기름 약간','소금 약간'],
     steps:['쌀을 씻어 30분 정도 불린다','밥솥에 불린 쌀, 냉동 닭가슴살, 냉동 야채찜, 물을 넣는다','죽/누룽지 모드로 취사한다','완성되면 참기름과 소금으로 간을 맞춘다'] },
+  { id:'seed-6', category:'baking', name:'스콘', temp:'200°C · 15~18분',
+    ingredients:['박력분 250g','베이킹파우더 10g','설탕 40g','소금 1g','차가운 무염버터 60g','우유(또는 두유) 120ml','달걀물(윗면용) 약간'],
+    steps:['오븐을 200도로 예열한다','가루류(박력분, 베이킹파우더, 설탕, 소금)를 볼에 섞는다','차가운 버터를 콩알 크기로 잘라 가루에 넣고 손끝으로 비벼 보슬보슬하게 만든다','우유를 넣고 반죽이 겨우 뭉칠 정도로만 섞는다 (오래 치대지 않기)','두께 2cm로 밀어 편 뒤 원하는 모양으로 자른다','윗면에 달걀물을 바르고 200도에서 15~18분 굽는다'] },
+  { id:'seed-7', category:'jam', name:'기본 과일잼', temp:'중약불 · 20~30분',
+    ingredients:['좋아하는 과일 500g (씨 제거, 한입 크기)','설탕 250~300g (과일 무게의 50~60%)','레몬즙 1큰술'],
+    steps:['손질한 과일을 냄비에 설탕과 함께 넣고 30분~1시간 재운다 (설탕이 녹으며 즙이 나온다)','중약불에 올려 끓기 시작하면 거품을 걷어낸다','바닥이 눌지 않게 자주 저어가며 20~30분 정도 원하는 농도까지 졸인다','마지막에 레몬즙을 넣고 한 번 더 끓인 뒤 소독한 병에 뜨거울 때 담는다'] },
 ];
+
+const defaultCategories = [
+  { id:'baking', label:'베이킹', color:'#F3D9B1' },
+  { id:'porridge', label:'밥솥요리', color:'#F0C9B8' },
+  { id:'jam', label:'잼', color:'#E8BFCB' },
+  { id:'etc', label:'기타', color:'#D9D3C4' },
+];
+const colorPalette = ['#BEE0D2','#D6CDEA','#F5E3A8','#C5D8EA','#EAD0DC','#D8E3C4','#E4D6C8','#C9E4E0'];
 
 let recipes = [];
 let logs = [];
+let categories = [];
 let currentFilter = 'all';
 let currentTab = 'recipes';
 
+const KEY_RECIPES = 'recipebox_recipes';
+const KEY_LOGS = 'recipebox_logs';
+const KEY_CATEGORIES = 'recipebox_categories';
+
+async function dbGet(key){
+  try{ return localStorage.getItem(key); }
+  catch(e){ return null; }
+}
+async function dbSet(key, val){
+  try{ localStorage.setItem(key, val); }
+  catch(e){ console.error('저장 실패', e); }
+}
+
 async function loadData(){
   try{
-    const r = await window.storage.get('recipes', false).catch(()=>null);
-    recipes = r ? JSON.parse(r.value) : seedRecipes;
-    if(!r){
-      await window.storage.set('recipes', JSON.stringify(seedRecipes), false).catch(()=>{});
-    }
-  }catch(e){ recipes = seedRecipes; }
+    const c = await dbGet(KEY_CATEGORIES);
+    categories = c ? JSON.parse(c) : defaultCategories.slice();
+    if(!c){ await dbSet(KEY_CATEGORIES, JSON.stringify(categories)); }
+  }catch(e){ categories = defaultCategories.slice(); }
 
   try{
-    const l = await window.storage.get('logs', false).catch(()=>null);
-    logs = l ? JSON.parse(l.value) : [];
+    const r = await dbGet(KEY_RECIPES);
+    recipes = r ? JSON.parse(r) : seedRecipes.slice();
+    if(!r){ await dbSet(KEY_RECIPES, JSON.stringify(recipes)); }
+  }catch(e){ recipes = seedRecipes.slice(); }
+
+  try{
+    const l = await dbGet(KEY_LOGS);
+    logs = l ? JSON.parse(l) : [];
   }catch(e){ logs = []; }
 
+  let migrated = false;
+  ['seed-6','seed-7'].forEach(id => {
+    if(!recipes.find(r => r.id === id)){
+      const ex = seedRecipes.find(s => s.id === id);
+      if(ex){ recipes.push(ex); migrated = true; }
+    }
+  });
+  if(migrated){ await saveRecipes(); }
+
+  renderFilters();
+  renderCategorySelect();
   renderRecipes();
   renderLog();
 }
 
-async function saveRecipes(){
-  try{ await window.storage.set('recipes', JSON.stringify(recipes), false); }
-  catch(e){ console.error('저장 실패', e); }
-}
-async function saveLogs(){
-  try{ await window.storage.set('logs', JSON.stringify(logs), false); }
-  catch(e){ console.error('저장 실패', e); }
+async function saveRecipes(){ await dbSet(KEY_RECIPES, JSON.stringify(recipes)); }
+async function saveLogs(){ await dbSet(KEY_LOGS, JSON.stringify(logs)); }
+async function saveCategories(){ await dbSet(KEY_CATEGORIES, JSON.stringify(categories)); }
+
+function getCategory(id){ return categories.find(c => c.id === id) || { id, label:id, color:'#999999' }; }
+function catLabel(id){ return getCategory(id).label; }
+function catColor(id){ return getCategory(id).color; }
+
+function nextColor(){
+  const used = categories.map(c => c.color);
+  const free = colorPalette.find(c => !used.includes(c));
+  return free || colorPalette[categories.length % colorPalette.length];
 }
 
-function catLabel(c){ return c === 'porridge' ? '밥솥요리' : '베이킹'; }
+function renderFilters(){
+  const box = document.getElementById('filterChips');
+  const chips = [{id:'all', label:'전체'}].concat(categories);
+  box.innerHTML = chips.map(c => `<button class="chip ${currentFilter===c.id?'active':''}" data-filter="${c.id}">${c.id!=='all' ? `<span class="chip-dot" style="background:${c.color}"></span>` : ''}${escapeHtml(c.label)}</button>`).join('');
+  box.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      currentFilter = chip.dataset.filter;
+      renderFilters();
+      renderRecipes();
+    });
+  });
+}
+
+function renderCategorySelect(){
+  const sel = document.getElementById('f-cat');
+  sel.innerHTML = categories.map(c => `<option value="${c.id}">${escapeHtml(c.label)}</option>`).join('');
+}
 
 function renderRecipes(){
   const grid = document.getElementById('recipeGrid');
@@ -318,10 +389,10 @@ function renderRecipes(){
   grid.innerHTML = filtered.map(r => {
     const madeCount = logs.filter(l => l.recipeId === r.id).length;
     return `
-    <div class="card cat-${r.category}" data-id="${r.id}">
+    <div class="card" style="--cat-color:${catColor(r.category)}" data-id="${r.id}">
       ${madeCount > 0 ? `<div class="stamp-mini">${madeCount}회</div>` : ''}
       <h3>${escapeHtml(r.name)}</h3>
-      <div class="meta"><span>${catLabel(r.category)}</span>${r.temp ? `<span>· ${escapeHtml(r.temp)}</span>` : ''}</div>
+      <div class="meta"><span>${escapeHtml(catLabel(r.category))}</span>${r.temp ? `<span>· ${escapeHtml(r.temp)}</span>` : ''}</div>
     </div>`;
   }).join('');
   grid.querySelectorAll('.card').forEach(card => {
@@ -354,7 +425,7 @@ function openDetail(id){
   const modal = document.getElementById('detailModal');
   modal.innerHTML = `
     <button class="close" id="closeDetail">✕</button>
-    <span class="badge ${r.category === 'porridge' ? 'porridge' : ''}">${catLabel(r.category)}</span>
+    <span class="badge" style="background:${catColor(r.category)}">${escapeHtml(catLabel(r.category))}</span>
     <h2>${escapeHtml(r.name)}</h2>
     ${r.temp ? `<div class="oven-stamp">🌡 ${escapeHtml(r.temp)}</div>` : ''}
     <div class="section-label">재료</div>
@@ -391,13 +462,61 @@ async function deleteRecipe(id){
   closeDetail();
 }
 
+function renderCategoryManage(){
+  const list = document.getElementById('catManageList');
+  list.innerHTML = categories.map(c => {
+    const count = recipes.filter(r => r.category === c.id).length;
+    return `<div class="cat-row">
+      <input type="color" class="cat-color-input" data-id="${c.id}" value="${c.color}" title="색상 변경">
+      <span class="cat-name">${escapeHtml(c.label)}</span>
+      <span class="cat-count">${count}개</span>
+      <button class="cat-del" data-id="${c.id}">삭제</button>
+    </div>`;
+  }).join('');
+  list.querySelectorAll('.cat-del').forEach(btn => {
+    btn.addEventListener('click', () => removeCategory(btn.dataset.id));
+  });
+  list.querySelectorAll('.cat-color-input').forEach(inp => {
+    inp.addEventListener('input', (e) => {
+      const cat = categories.find(c => c.id === inp.dataset.id);
+      if(cat){ cat.color = e.target.value; }
+    });
+    inp.addEventListener('change', async () => {
+      await saveCategories();
+      renderFilters();
+      renderRecipes();
+    });
+  });
+}
+
+async function removeCategory(id){
+  if(categories.length <= 1){
+    alert('카테고리가 최소 1개는 있어야 해요.');
+    return;
+  }
+  const count = recipes.filter(r => r.category === id).length;
+  const fallback = categories.find(c => c.id !== id);
+  if(count > 0){
+    const ok = confirm(`이 카테고리에 레시피가 ${count}개 있어요. 삭제하면 "${fallback.label}" 카테고리로 옮겨질 거예요. 계속할까요?`);
+    if(!ok) return;
+    recipes.forEach(r => { if(r.category === id) r.category = fallback.id; });
+    await saveRecipes();
+  }
+  categories = categories.filter(c => c.id !== id);
+  await saveCategories();
+  if(currentFilter === id) currentFilter = 'all';
+  renderFilters();
+  renderCategorySelect();
+  renderCategoryManage();
+  renderRecipes();
+}
+
 function escapeHtml(str){
   const div = document.createElement('div');
   div.textContent = str;
   return div.innerHTML;
 }
 
-// tabs
 document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -408,17 +527,6 @@ document.querySelectorAll('.tab').forEach(tab => {
   });
 });
 
-// filter chips
-document.querySelectorAll('.chip').forEach(chip => {
-  chip.addEventListener('click', () => {
-    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-    chip.classList.add('active');
-    currentFilter = chip.dataset.filter;
-    renderRecipes();
-  });
-});
-
-// add recipe modal
 document.getElementById('openAddBtn').addEventListener('click', () => {
   document.getElementById('addOverlay').classList.add('open');
 });
@@ -447,9 +555,29 @@ document.getElementById('saveRecipeBtn').addEventListener('click', async () => {
   closeAdd();
 });
 
-// close overlays on outside click
+document.getElementById('openCatManageBtn').addEventListener('click', () => {
+  renderCategoryManage();
+  document.getElementById('catManageOverlay').classList.add('open');
+});
+document.getElementById('closeCatManage').addEventListener('click', () => {
+  document.getElementById('catManageOverlay').classList.remove('open');
+});
+document.getElementById('addCatBtn').addEventListener('click', async () => {
+  const input = document.getElementById('newCatName');
+  const name = input.value.trim();
+  if(!name) return;
+  const id = 'cat-' + Date.now();
+  categories.push({ id, label:name, color: nextColor() });
+  await saveCategories();
+  input.value = '';
+  renderFilters();
+  renderCategorySelect();
+  renderCategoryManage();
+});
+
 document.getElementById('detailOverlay').addEventListener('click', e => { if(e.target.id === 'detailOverlay') closeDetail(); });
 document.getElementById('addOverlay').addEventListener('click', e => { if(e.target.id === 'addOverlay') closeAdd(); });
+document.getElementById('catManageOverlay').addEventListener('click', e => { if(e.target.id === 'catManageOverlay') document.getElementById('catManageOverlay').classList.remove('open'); });
 
 loadData();
 </script>
