@@ -177,6 +177,14 @@
   .chip-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle;}
 
   .loading{color:var(--ink-soft);font-size:13px;padding:20px;}
+
+  @media (max-width:420px){
+    .wrap{padding:24px 14px 0;}
+    .row2{grid-template-columns:1fr;}
+    .modal{padding:22px 18px;}
+    .tab-body{padding:18px;}
+    .grid{grid-template-columns:1fr 1fr;gap:10px;}
+  }
 </style>
 </head>
 <body>
@@ -425,7 +433,12 @@ function openDetail(id){
   const modal = document.getElementById('detailModal');
   modal.innerHTML = `
     <button class="close" id="closeDetail">✕</button>
-    <span class="badge" style="background:${catColor(r.category)}">${escapeHtml(catLabel(r.category))}</span>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+      <span class="badge" style="background:${catColor(r.category)};margin-bottom:0;">${escapeHtml(catLabel(r.category))}</span>
+      <select id="editCatSelect" style="width:auto;padding:4px 8px;font-size:12px;">
+        ${categories.map(c => `<option value="${c.id}" ${c.id===r.category?'selected':''}>${escapeHtml(c.label)}</option>`).join('')}
+      </select>
+    </div>
     <h2>${escapeHtml(r.name)}</h2>
     ${r.temp ? `<div class="oven-stamp">🌡 ${escapeHtml(r.temp)}</div>` : ''}
     <div class="section-label">재료</div>
@@ -441,6 +454,12 @@ function openDetail(id){
   document.getElementById('closeDetail').addEventListener('click', closeDetail);
   document.getElementById('markMadeBtn').addEventListener('click', () => markMade(r));
   document.getElementById('deleteRecipeBtn').addEventListener('click', () => deleteRecipe(r.id));
+  document.getElementById('editCatSelect').addEventListener('change', async (e) => {
+    r.category = e.target.value;
+    await saveRecipes();
+    renderRecipes();
+    openDetail(r.id);
+  });
 }
 function closeDetail(){ document.getElementById('detailOverlay').classList.remove('open'); }
 
